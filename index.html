@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tổng hợp link cơ sở</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f4;--panel:#ffffff;--ink:#14212b;--muted:#5d6b77;--line:#d6dde3;
+  --ts:#0f766e;--ts-soft:#d9f0ed;--lb:#b45309;--lb-soft:#fbe7cf;--off:#e4e8ec;--err:#b42318;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e1419;--panel:#17202a;--ink:#e8eef2;--muted:#93a3b0;--line:#2a3743;
+  --ts:#4fd1c0;--ts-soft:#143a38;--lb:#f5a95c;--lb-soft:#41301a;--off:#1f2a34;--err:#ff8a7a;}
+}
+:root[data-theme="dark"]{--bg:#0e1419;--panel:#17202a;--ink:#e8eef2;--muted:#93a3b0;--line:#2a3743;
+  --ts:#4fd1c0;--ts-soft:#143a38;--lb:#f5a95c;--lb-soft:#41301a;--off:#1f2a34;--err:#ff8a7a;}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:620px;margin:0 auto;padding:36px 16px 40px}
+h1{font-size:clamp(26px,5vw,36px);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ts);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:12px 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#err{color:var(--err);min-height:22px;margin:10px 0 0;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;border-top:6px solid var(--c)}
+.panel.ts{--c:var(--ts);--soft:var(--ts-soft)}
+.panel.lb{--c:var(--lb);--soft:var(--lb-soft)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+h2{margin:0;font-size:22px;font-weight:800;color:var(--c)}
+.all{font-size:13px;font-weight:600;color:var(--c);text-decoration:none;border:1px solid var(--c);border-radius:999px;padding:5px 12px}
+.all:hover{background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+  padding:16px 8px;min-height:128px;border-radius:14px;background:var(--soft);color:var(--ink);text-decoration:none;
+  border:2px solid transparent;transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--c);transform:translateY(-2px)}
+.tile:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.ico{font-size:40px;line-height:1}
+.name{font-weight:600;font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+.tile.off{background:var(--off);cursor:not-allowed;opacity:.7}
+.tile.off:hover{transform:none;border-color:transparent}
+.out{margin-top:16px;background:transparent;color:var(--muted);border:1px solid var(--line);font-size:14px;padding:8px 14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tổng hợp link cơ sở</h1>
+  <p class="sub" id="sub">Nhập mật khẩu của cơ sở để xem các file.</p>
+  <div class="box" id="login">
+    <label for="pw">Mật khẩu</label>
+    <div class="row">
+      <input id="pw" type="password" autocomplete="off" autofocus>
+      <button id="go" type="button">Mở</button>
+    </div>
+    <p id="err" role="alert"></p>
+  </div>
+  <div id="view" hidden></div>
+</main>
+<script>
+var BLOBS=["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"];
+var $=function(i){return document.getElementById(i)};
+async function dec(b64,pw){
+  var raw=Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0)});
+  var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:raw.slice(0,16),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(16,28)},key,raw.slice(28));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function show(s){
+  var h='<section class="panel '+s.cls+'"><div class="head"><h2>'+s.name+'</h2><a class="all" target="_blank" rel="noopener" href="'+s.hub+'">Mở file tổng hợp</a></div><div class="grid">';
+  s.items.forEach(function(t){
+    var inner='<span class="ico">'+t.i+'</span><span class="name">'+t.n+'</span>'+(t.note?'<span class="note">'+t.note+'</span>':'');
+    h+=t.u?'<a class="tile" target="_blank" rel="noopener" href="'+t.u+'">'+inner+'</a>':'<div class="tile off" aria-disabled="true">'+inner+'</div>';
+  });
+  h+='</div></section><button class="out" id="out" type="button">Đăng xuất</button>';
+  $("view").innerHTML=h;$("view").hidden=false;$("login").hidden=true;
+  $("sub").textContent="Bấm vào icon để mở file Google Sheet.";
+  $("out").onclick=function(){
+    try{sessionStorage.removeItem("k")}catch(e){}
+    $("view").hidden=true;$("view").innerHTML="";$("login").hidden=false;$("pw").value="";
+    $("sub").textContent="Nhập mật khẩu của cơ sở để xem các file.";$("pw").focus();
+  };
+}
+async function tryPw(pw){
+  for(var i=0;i<BLOBS.length;i++){
+    try{var s=await dec(BLOBS[i],pw);show(s);return true}catch(e){}
+  }
+  return false;
+}
+async function submit(){
+  var pw=$("pw").value;if(!pw)return;
+  $("err").textContent="";
+  var ok=await tryPw(pw);
+  if(ok){try{sessionStorage.setItem("k",pw)}catch(e){}}
+  else{$("err").textContent="Mật khẩu không đúng. Kiểm tra lại và thử lần nữa.";$("pw").select();}
+}
+$("go").onclick=submit;
+$("pw").addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
+try{var k=sessionStorage.getItem("k");if(k)tryPw(k)}catch(e){}
+</script>
+</body>
+</html>
